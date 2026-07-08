@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momentum // Countdown Tracker</title>
+    <!-- Tailwind CSS for a modern, clean UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 py-4 px-6 sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+                ⏳ <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Momentum</span>
+            </h1>
+            <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">All-in-One Countdown</span>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-5xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- Left Side: Controls & Event List (5 Columns) -->
+        <section class="md:col-span-5 flex flex-col gap-6">
+            
+            <!-- Form to Add Event -->
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                <h2 class="text-base font-semibold text-gray-800 mb-4">Add New Event</h2>
+                <form id="event-form" class="space-y-4">
+                    <div>
+                        <label for="event-name" class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Event Name</label>
+                        <input type="text" id="event-name" required placeholder="e.g., Summer Vacation, Product Launch" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label for="event-date" class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Target Date & Time</label>
+                        <input type="datetime-local" id="event-date" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2 px-4 rounded-lg shadow-sm transition duration-150 flex items-center justify-center gap-2">
+                        <span>+ Add Event</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- List of Saved Events -->
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex-grow flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-base font-semibold text-gray-800">Your Events</h2>
+                    <span id="event-count" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0</span>
+                </div>
+                
+                <!-- Scrollable container for list -->
+                <div id="events-list" class="space-y-2 overflow-y-auto max-h-[300px] md:max-h-[400px] pr-1 flex-grow">
+                    <!-- Dynamic Event Items Inject Here -->
+                    <p id="empty-state" class="text-sm text-gray-400 text-center py-8">No events added yet. Create one above!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: Big Countdown Showcase (7 Columns) -->
+        <section class="md:col-span-7 flex flex-col">
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 md:p-8 flex flex-col justify-center items-center flex-grow text-center min-h-[350px]">
+                
+                <!-- Active Countdown View -->
+                <div id="countdown-display" class="hidden w-full space-y-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-blue-600 uppercase bg-blue-50 px-3 py-1 rounded-full">Active Countdown</span>
+                        <h2 id="active-title" class="text-2xl md:text-3xl font-bold text-gray-900 mt-4 tracking-tight break-words">---</h2>
+                        <p id="active-date-string" class="text-sm text-gray-500 mt-1">---</p>
+                    </div>
+
+                    <!-- Counter Ticker Cards -->
+                    <div class="grid grid-cols-4 gap-2 md:gap-4 max-w-md mx-auto">
+                        <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 shadow-inner">
+                            <div id="days" class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight">00</div>
+                            <div class="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">Days</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 shadow-inner">
+                            <div id="hours" class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight">00</div>
+                            <div class="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">Hours</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 shadow-inner">
+                            <div id="minutes" class="text-2xl md:text-4xl font-bold text-gray-900 tracking-tight">00</div>
+                            <div class="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">Mins</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 shadow-inner">
+                            <div id="seconds" class="text-2xl md:text-4xl font-bold text-blue-600 tracking-tight">00</div>
+                            <div class="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-wider mt-1">Secs</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Active Event State -->
+                <div id="countdown-placeholder" class="space-y-3">
+                    <div class="text-4xl">🎯</div>
+                    <h3 class="text-lg font-medium text-gray-800">No active countdown selected</h3>
+                    <p class="text-sm text-gray-400 max-w-xs mx-auto">Select an event from your list on the left to pin it and begin tracking live time.</p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-gray-400 border-t border-gray-100 bg-white">
+        Designed cleanly &bull; Built purposefully
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // State Application Data
+        let events = JSON.parse(localStorage.getItem('countdown_events')) || [];
+        let activeEventId = localStorage.getItem('countdown_active_id') || null;
+        let countdownInterval = null;
+
+        // DOM elements
+        const eventForm = document.getElementById('event-form');
+        const eventNameInput = document.getElementById('event-name');
+        const eventDateInput = document.getElementById('event-date');
+        const eventsList = document.getElementById('events-list');
+        const emptyState = document.getElementById('empty-state');
+        const eventCountBadge = document.getElementById('event-count');
+
+        const countdownDisplay = document.getElementById('countdown-display');
+        const countdownPlaceholder = document.getElementById('countdown-placeholder');
+        const activeTitle = document.getElementById('active-title');
+        const activeDateString = document.getElementById('active-date-string');
+
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+
+        // Initialize App
+        function init() {
+            // Set minimum date picker constraint to 'now'
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            eventDateInput.min = now.toISOString().slice(0, 16);
+
+            renderEventsList();
+            startCountdownEngine();
+        }
+
+        // Form Submit Event Listener
+        eventForm.submit((e) => {
+            e.preventDefault();
+        }); // standard safety, handled cleanly via procedural call:
+        
+        eventForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newEvent = {
+                id: 'ev_' + Date.now(),
+                name: eventNameInput.value.trim(),
+                targetDate: new Date(eventDateInput.value).getTime()
+            };
+
+            events.push(newEvent);
+            
+            // Auto-select if it is the first event added
+            if (events.length === 1) {
+                activeEventId = newEvent.id;
+            }
+
+            saveState();
+            renderEventsList();
+            startCountdownEngine();
+            
+            // Reset input values cleanly
+            eventForm.reset();
+        });
+
+        // Save state helper
+        function saveState() {
+            localStorage.setItem('countdown_events', JSON.stringify(events));
+            localStorage.setItem('countdown_active_id', activeEventId || '');
+        }
+
+        // Render Events List View
+        function renderEventsList() {
+            // Update item total indicator
+            eventCountBadge.textContent = events.length;
+
+            if (events.length === 0) {
+                emptyState.style.display = 'block';
+                // Clean interior list except empty state text
+                Array.from(eventsList.children).forEach(child => {
+                    if(child.id !== 'empty-state') child.remove();
+                });
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            // Clean old list elements safely
+            Array.from(eventsList.children).forEach(child => {
+                if(child.id !== 'empty-state') child.remove();
+            });
+
+            // Populate fresh data elements
+            events.forEach(event => {
+                const isSelected = event.id === activeEventId;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `group flex items-center justify-between p-3 rounded-xl border text-left cursor-pointer transition duration-150 ${
+                    isSelected 
+                    ? 'bg-blue-50/70 border-blue-200 ring-1 ring-blue-500/20' 
+                    : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+                }`;
+                
+                // Select event wrapper action
+                itemDiv.addEventListener('click', () => {
+                    selectActiveEvent(event.id);
+                });
+
+                const dateStr = new Date(event.targetDate).toLocaleDateString(undefined, { 
+                    month: 'short', day: 'numeric', year: 'numeric' 
+                });
+
+                itemDiv.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-2">
+                        <p class="text-sm font-semibold text-gray-800 truncate">${escapeHTML(event.name)}</p>
+                        <p class="text-xs text-gray-400 mt-0.5 font-medium">${dateStr}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${isSelected ? '<span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>' : ''}
+                        <button class="delete-btn text-gray-300 hover:text-red-500 p-1.5 rounded-lg hover:bg-gray-100 transition duration-150" data-id="${event.id}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                // Delete button functionality implementation
+                const deleteBtn = itemDiv.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Avoid triggering row selection click
+                    deleteEvent(event.id);
+                });
+
+                eventsList.appendChild(itemDiv);
+            });
+        }
+
+        // Active Event Selector function
+        function selectActiveEvent(id) {
+            activeEventId = id;
+            saveState();
+            renderEventsList();
+            startCountdownEngine();
+        }
+
+        // Delete Event Action Function
+        function deleteEvent(id) {
+            events = events.filter(e => e.id !== id);
+            
+            // Adjust pointer if active index gets deleted
+            if (activeEventId === id) {
+                activeEventId = events.length > 0 ? events[0].id : null;
+            }
+
+            saveState();
+            renderEventsList();
+            startCountdownEngine();
+        }
+
+        // Countdown Calculations Engine
+        function startCountdownEngine() {
+            // Clean existing loops running
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            const activeEvent = events.find(e => e.id === activeEventId);
+
+            if (!activeEvent) {
+                countdownDisplay.classList.add('hidden');
+                countdownPlaceholder.classList.remove('hidden');
+                return;
+            }
+
+            countdownPlaceholder.classList.add('hidden');
+            countdownDisplay.classList.remove('hidden');
+            
+            activeTitle.textContent = activeEvent.name;
+            activeDateString.textContent = new Date(activeEvent.targetDate).toLocaleString(undefined, {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            // Embedded runner function to manage UI ticker update intervals instantly
+            function updateTicker() {
+                const now = new Date().getTime();
+                const difference = activeEvent.targetDate - now;
+
+                if (difference <= 0) {
+                    daysEl.textContent = "00";
+                    hoursEl.textContent = "00";
+                    minutesEl.textContent = "00";
+                    secondsEl.textContent = "00";
+                    clearInterval(countdownInterval);
+                    return;
+                }
+
+                // Math translations for Time Units
+                const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+                // Zero padding outputs 
+                daysEl.textContent = String(d).padStart(2, '0');
+                hoursEl.textContent = String(h).padStart(2, '0');
+                minutesEl.textContent = String(m).padStart(2, '0');
+                secondsEl.textContent = String(s).padStart(2, '0');
+            }
+
+            // Fire instantly, then schedule loops
+            updateTicker();
+            countdownInterval = setInterval(updateTicker, 1000);
+        }
+
+        // XSS defense utility string encoder
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Boot execution
+        init();
+    </script>
+</body>
+</html>
